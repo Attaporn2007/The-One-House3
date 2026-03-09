@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE ONE HOUSE 3 - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: #ffffff; color: #333; overflow-x: hidden; }
+
+        /* --- ใหม่: Sidebar Menu --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px; /* ซ่อนไว้ */
+            width: 280px;
+            height: 100%;
+            background: #2b2b2b;
+            color: white;
+            z-index: 2000;
+            transition: 0.4s;
+            padding: 30px 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.3);
+        }
+        .sidebar.active { left: 0; }
+        .sidebar h2 { font-style: italic; font-weight: 400; margin-bottom: 25px; border-bottom: 1px solid #444; padding-bottom: 15px; font-size: 1.8rem; }
+        
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li { margin-bottom: 25px; }
+        .sidebar-menu li a { 
+            color: #ddd; 
+            text-decoration: none; 
+            font-size: 1.05rem; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px;
+            transition: 0.3s;
+        }
+        .sidebar-menu li a:hover { color: #fff; transform: translateX(5px); }
+        .sidebar-menu li i { width: 25px; text-align: center; font-size: 1.2rem; }
+
+        /* Overlay พื้นหลังดำเมื่อเปิดเมนู */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1500;
+        }
+        .overlay.active { display: block; }
+
+        /* Header (คงเดิมแต่เพิ่มการจัดกลุ่ม) */
+        header {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 30px;
+            z-index: 1000;
+            background: #22211f; 
+            color: white;
+            height: 60px;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 15px; flex: 1; }
+        
+        /* แก้ไข: ซ่อนปุ่ม 3 ขีดไว้ก่อน */
+        .menu-toggle { 
+            font-size: 1.3rem; 
+            cursor: pointer; 
+            color: white; 
+            display: none; 
+        }
+        
+        .logo { font-size: 1.1rem; font-weight: 800; letter-spacing: 1px; }
+
+        /* เมนูตรงกลาง */
+        .nav-desktop { flex: 2; display: flex; justify-content: center; }
+        .nav-links { list-style: none; display: flex; gap: 20px; }
+        .nav-links li a { text-decoration: none; color: #fff; font-size: 0.85rem; font-weight: 400; opacity: 0.8; }
+
+        .header-right { flex: 1; display: flex; justify-content: flex-end; position: relative; }
+        .profile-icon { font-size: 1.6rem; cursor: pointer; color: white; }
+
+        /* Dropdown ออกจากระบบ */
+        .logout-dropdown {
+            position: absolute;
+            top: 45px; right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+            padding: 10px;
+            width: 140px;
+            z-index: 1001;
+        }
+        .logout-dropdown.active { display: block; }
+        .btn-logout { background: #d32f2f; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 0.85rem; }
+
+        /* Hero Section */
+        .hero {
+            height: 75vh;
+            background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), url('ch7.jpg');
+            background-size: cover;
+            background-position: center 30%;
+            display: flex; justify-content: center; align-items: center; text-align: center;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 8vw, 3.8rem);
+            color: white; font-weight: 800;
+            text-shadow: 2px 4px 10px rgba(0,0,0,0.6);
+            line-height: 1.2;
+        }
+
+        /* Content Container */
+        .content-container {
+            max-width: 1000px;
+            margin: -120px auto 40px;
+            padding: 0 20px;
+            position: relative; z-index: 10;
+        }
+        .gallery-card {
+            background: white; border-radius: 12px; padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .gallery-title { display: flex; align-items: center; gap: 12px; font-size: 1.3rem; font-weight: 700; margin-bottom: 20px; }
+        .gallery-title::before { content: ''; width: 4px; height: 24px; background: #000; display: inline-block; }
+
+        .gallery-slider { display: flex; overflow-x: auto; gap: 15px; padding-bottom: 10px; scrollbar-width: none; }
+        .gallery-slider::-webkit-scrollbar { display: none; }
+
+        .gallery-item { min-width: 260px; height: 180px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+
+        @media (max-width: 850px) { .nav-desktop { display: none; } }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <h2>Menu</h2>
+        <ul class="sidebar-menu">
+            <li><a href="index.html"><i class="fas fa-home"></i> หน้าหลัก</a></li>
+            <li><a href="/booking/my_bookings.html"><i class="fas fa-list-ul"></i> รายการจองของคุณ</a></li>
+            <li><a href="/booking/profile.html"><i class="fas fa-user"></i> ข้อมูลส่วนตัว</a></li>
+            <li><a href="contact.html"><i class="fas fa-comment-dots"></i> ติดต่อเจ้าของหอ</a></li>
+        </ul>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    <header>
+        <div class="header-left">
+            <i class="fas fa-bars menu-toggle" id="menuBtn"></i>
+            <div class="logo">THE ONE HOUSE 3</div>
+        </div>
+        
+        <nav class="nav-desktop">
+            <ul class="nav-links">
+                <li><a href="index.html">หน้าหลัก</a></li>
+                <li><a href="/booking/booking.html">จองห้อง</a></li>
+                <li><a href="/booking/rules.html">กฎหอพัก</a></li>
+                <li><a href="/booking/reviews.html">รีวิว</a></li>
+            </ul>
+        </nav>
+
+        <div class="header-right">
+            <i class="fas fa-user-circle profile-icon" id="profileIcon"></i>
+            <div class="logout-dropdown" id="logoutMenu">
+                <button class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>WELCOME TO<br>THE ONE HOUSE 3</h1>
+    </section>
+
+    <div class="content-container">
+        <div class="gallery-card">
+            <div class="gallery-title">บริเวณหอพัก / ภายใน</div>
+            <div class="gallery-slider">
+                <div class="gallery-item"><img src="สื่อ.jpg"></div>
+                <div class="gallery-item"><img src="4.JPG"></div>
+                <div class="gallery-item"><img src="2.JPG"></div>
+                <div class="gallery-item"><img src="1.jpg"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const profileIcon = document.getElementById('profileIcon');
+        const logoutMenu = document.getElementById('logoutMenu');
+
+        // --- เพิ่มส่วนการเช็คการ Login ---
+        function checkLogin() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (isLoggedIn === 'true') {
+                menuBtn.style.display = 'block'; // แสดงปุ่ม 3 ขีดถ้าล็อคอินแล้ว
+            } else {
+                menuBtn.style.display = 'none';  // ซ่อนปุ่ม 3 ขีดถ้ายังไม่ล็อคอิน
+            }
+        }
+        
+        // เรียกทำงานทันทีที่โหลดหน้า
+        window.onload = checkLogin;
+
+        // ฟังก์ชัน Sidebar
+        menuBtn.addEventListener('click', () => {
+            sidebar.classList.add('active');
+            overlay.classList.add('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // ฟังก์ชัน Profile/Logout
+        profileIcon.addEventListener('click', () => {
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                logoutMenu.classList.toggle('active');
+            } else {
+                window.location.href = '/login/select_role.html';
+            }
+        });
+
+        function handleLogout() {
+            if (confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
+                localStorage.removeItem('isLoggedIn'); // ลบเฉพาะสถานะล็อคอิน
+                // หรือ localStorage.clear(); ถ้าต้องการล้างทั้งหมด
+                window.location.reload();
+            }
+        }
+
+        window.addEventListener('click', (e) => {
+            if (!profileIcon.contains(e.target) && !logoutMenu.contains(e.target)) {
+                logoutMenu.classList.remove('active');
+            }
+        });
+    
+     
+        const slider = document.getElementById('gallerySlider');
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+        let autoScrollInterval;
+        let isHovering = false;
+ 
+        // เลื่อนด้วยเมาส์ (Click & Drag)
+        slider.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - slider.offsetLeft;
+            scrollLeft = slider.scrollLeft;
+        });
+        slider.addEventListener('mouseleave', () => { isDown = false; isHovering = false; });
+        slider.addEventListener('mouseup', () => { isDown = false; });
+        slider.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - slider.offsetLeft;
+            const walk = (x - startX) * 2; // ความเร็วตอนลาก
+            slider.scrollLeft = scrollLeft - walk;
+        });
+ 
+        // เลื่อนอัตโนมัติ
+        slider.addEventListener('mouseenter', () => isHovering = true);
+        function startAutoScroll() {
+            if (!isHovering && !isDown) {
+                slider.scrollLeft += 1;
+                // ถ้าเลื่อนจนสุดขอบขวาแล้ว ให้กระเด้งกลับไปซ้ายสุดแบบเนียนๆ
+                if(slider.scrollLeft >= (slider.scrollWidth - slider.clientWidth - 1)) {
+                    slider.scrollLeft = 0;
+                }
+            }
+            requestAnimationFrame(startAutoScroll);
+        }
+        startAutoScroll();
+        </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การจองของฉัน - THE ONE HOUSE 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: #f4f4f4; display: flex; min-height: 100vh; }
+
+        /* --- Sidebar (เหมือนเดิมเพื่อให้ดีไซน์คงที่) --- */
+        .sidebar { width: 280px; background: #2b2b2b; color: white; padding: 30px 20px; position: fixed; height: 100%; }
+        .sidebar h2 { font-style: italic; font-weight: 400; margin-bottom: 25px; border-bottom: 1px solid #444; padding-bottom: 15px; font-size: 1.8rem; }
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li { margin-bottom: 20px; }
+        .sidebar-menu li a { color: #ddd; text-decoration: none; display: flex; align-items: center; gap: 15px; padding: 10px; border-radius: 8px; }
+        .sidebar-menu li a.active { background: rgba(255,255,255,0.1); color: #fff; }
+
+        /* --- Main Content --- */
+        .main-content { margin-left: 280px; flex: 1; padding: 40px; }
+        .header-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 30px; }
+
+        /* --- Booking Card Style --- */
+        .booking-list-container { display: flex; flex-direction: column; gap: 20px; }
+        
+        .booking-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 150px 1fr auto;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .room-img { width: 150px; height: 100px; object-fit: cover; border-radius: 10px; }
+        
+        .booking-details p { margin-bottom: 5px; color: #333; }
+        .booking-details strong { color: #555; }
+
+        .status-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .status-pending { background-color: #ffc107; color: #fff; } /* สีเหลือง รออนุมัติ */
+        .status-approved { background-color: #28a745; color: #fff; } /* สีเขียว อนุมัติแล้ว */
+
+        /* --- Empty State --- */
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            background: #fff;
+            border-radius: 15px;
+            color: #888;
+        }
+        .empty-state i { font-size: 4rem; margin-bottom: 20px; color: #eee; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Menu</h2>
+        <ul class="sidebar-menu">
+            <li><a href="/index/index.html"><i class="fas fa-home"></i> <span>หน้าหลัก</span></a></li>
+            <li><a href="payment_history.html" class="active"><i class="fas fa-list-ul"></i> <span>รายการจองของคุณ</span></a></li>
+            <li><a href="profile.html"><i class="fas fa-user"></i> <span>ข้อมูลส่วนตัว</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h1 class="header-title">การจองของฉัน</h1>
+
+        <div id="bookingContent" class="booking-list-container">
+            </div>
+    </div>
+
+    <script>
+        function loadBookings() {}
+            const container = document.getElementById('bookingContent');
+            
+            // ดึงข้อมูลการจองจาก LocalStorage (จำลองว่าถ้าจองแล้วจะมีข้อมูลนี้)
+            const myBooking = JSON.parse(localStorage.getItem('currentBooking'));
+
+            if (!myBooking) {
+                // กรณีไม่มีรายการจอง
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <h3>ยังไม่มีรายการจองของคุณในขณะนี้</h3>
+                        <p>คุณสามารถไปที่หน้าหลักเพื่อเลือกดูห้องพักและทำการจองได้</p>
+                    </div>
+                `;
+            } else {
+        // กรณีมีรายการจอง (ตัวอย่างดีไซน์ตามรูป)
+        container.innerHTML = `
+            <div class="booking-card">
+                <img src="https://via.placeholder.com/150x100" class="room-img" alt="Room Image">
+                <div class="booking-details">
+                    <p><strong>ห้อง:</strong> ${myBooking.roomNo || '01'}</p>
+                    <p><strong>วันที่จอง:</strong> ${myBooking.bookingDate || '20/02/2026'}</p>
+                    <p><strong>วันที่เข้าอยู่:</strong> ${myBooking.checkInDate || '27/03/2026'}</p>
+                </div>
+                <div>
+                    <span class="status-badge ${myBooking.status === 'approved' ? 'status-approved' : 'status-pending'}">
+                        ${myBooking.status === 'approved' ? 'อนุมัติแล้ว' : 'รออนุมัติ'}
+                    </span>
+                </div>
+            </div>
+        `; // ต้องปิดด้วยเครื่องหมาย backtick และ semicolon แบบนี้
+      }

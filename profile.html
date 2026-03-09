@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ข้อมูลส่วนตัว - THE ONE HOUSE 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS ส่วนใหญ่คงเดิมจากที่ออกแบบไว้ */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: #f4f4f4; display: flex; min-height: 100vh; }
+
+        .sidebar { width: 280px; background: #2b2b2b; color: white; padding: 30px 20px; position: fixed; height: 100%; transition: 0.3s; }
+        .sidebar h2 { font-style: italic; font-weight: 400; margin-bottom: 25px; border-bottom: 1px solid #444; padding-bottom: 15px; font-size: 1.8rem; }
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li { margin-bottom: 20px; }
+        .sidebar-menu li a { color: #ddd; text-decoration: none; display: flex; align-items: center; gap: 15px; padding: 10px; border-radius: 8px; }
+        .sidebar-menu li a.active { background: rgba(255,255,255,0.1); color: #fff; }
+
+        .main-content { margin-left: 280px; flex: 1; padding: 40px; }
+        .header-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 30px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .profile-container { display: grid; grid-template-columns: 350px 1fr; gap: 30px; }
+
+        .card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .profile-card-left { text-align: center; }
+        .profile-img-wrapper { width: 120px; height: 120px; background: #eee; border-radius: 50%; margin: 0 auto 20px; display: flex; justify-content: center; align-items: center; }
+        .profile-img-wrapper i { font-size: 70px; color: #ccc; }
+
+        .info-group { margin-bottom: 20px; }
+        .info-label { display: block; font-size: 0.85rem; color: #888; margin-bottom: 5px; }
+        .info-input-wrapper { display: flex; align-items: center; background: #f9f9f9; border: 1px solid #eee; border-radius: 6px; padding: 10px 15px; }
+        .info-input-wrapper input { border: none; background: transparent; outline: none; width: 100%; font-size: 0.95rem; }
+        
+        /* สไตล์เมื่ออยู่ในโหมดแก้ไข */
+        .edit-mode .info-input-wrapper { background: #fff; border-color: #ff9800; }
+        .edit-mode input { cursor: text; }
+        
+        .btn-action { background: #333; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .btn-save { background: #28a745; display: none; } /* ซ่อนไว้ก่อน */
+        
+        @media (max-width: 1024px) { .profile-container { grid-template-columns: 1fr; } .main-content { margin-left: 80px; } .sidebar { width: 80px; } .sidebar h2, .sidebar span { display: none; } }
+    </style>
+</head>
+<body class="profile-page">
+
+    <div class="sidebar">
+        <h2>Menu</h2>
+        <ul class="sidebar-menu">
+            <li><a href="/index/index.html"><i class="fas fa-home"></i> <span>หน้าหลัก</span></a></li>
+            <li><a href="my_bookings.html"><i class="fas fa-list-ul"></i> รายการจองของคุณ</a></li>
+            <li><a href="profile.html" class="active"><i class="fas fa-user"></i> <span>ข้อมูลส่วนตัว</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h1 class="header-title">ข้อมูลส่วนตัว</h1>
+        <div class="profile-container" id="profileContent">
+            <div class="card profile-card-left">
+                <div class="profile-img-wrapper"><i class="fas fa-user"></i></div>
+                <h2 id="disp-name">Loading...</h2>
+                <p id="disp-role" style="color: #888; font-size: 0.9rem; margin-bottom: 20px;"></p>
+                
+                <button class="btn-action" id="editBtn" onclick="toggleEdit()">
+                    <i class="fas fa-edit"></i> แก้ไขข้อมูล
+                </button>
+                <button class="btn-action btn-save" id="saveBtn" onclick="saveData()">
+                    <i class="fas fa-save"></i> บันทึกข้อมูล
+                </button>
+            </div>
+
+            <div class="card" id="infoForm">
+                <div class="info-group">
+                    <span class="info-label">ชื่อ-นามสกุล</span>
+                    <div class="info-input-wrapper"><i class="fas fa-user"></i> 
+                        <input type="text" id="in-name" value="" readonly>
+                    </div>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">เบอร์โทรศัพท์</span>
+                    <div class="info-input-wrapper"><i class="fas fa-phone"></i> 
+                        <input type="text" id="in-phone" value="" readonly>
+                    </div>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">อีเมล</span>
+                    <div class="info-input-wrapper"><i class="fas fa-envelope"></i> 
+                        <input type="email" id="in-email" value="" readonly>
+                    </div>
+                </div>
+                <div class="info-group">
+                    <span class="info-label">ที่อยู่</span>
+                    <div class="info-input-wrapper"><i class="fas fa-map-marker-alt"></i> 
+                        <input type="text" id="in-address" value="" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. ฟังก์ชันดึงข้อมูลตามคนที่ Login เข้ามา
+        function loadUserProfile() {
+            // ดึงค่าบทบาทที่เก็บไว้ตอน Login (จากหน้า sim_facebook.html)
+            const userRole = localStorage.getItem('userRole') || 'guest';
+            
+            // ถ้ามีข้อมูลที่เคยบันทึกไว้ในเครื่อง ให้ดึงมาใช้ ถ้าไม่มีให้ใช้ค่าเริ่มต้น
+            const savedData = JSON.parse(localStorage.getItem('userData')) || {
+                name: userRole === 'guest' ? 'น.ส. จุรานันท์' : 'เจ้าของหอพัก',
+                phone: '098-765-4321',
+                email: 'madaew888@gmail.com',
+                address: '99/1 หมู่ 2 จังหวัด พะเยา'
+            };
+
+            // แสดงผลในหน้าเว็บ
+            document.getElementById('disp-name').innerText = savedData.name;
+            document.getElementById('disp-role').innerText = `สถานะ: ${userRole}`;
+            
+            document.getElementById('in-name').value = savedData.name;
+            document.getElementById('in-phone').value = savedData.phone;
+            document.getElementById('in-email').value = savedData.email;
+            document.getElementById('in-address').value = savedData.address;
+        }
+
+        // 2. ฟังก์ชันเปิดโหมดแก้ไข
+        function toggleEdit() {
+            const form = document.getElementById('infoForm');
+            const inputs = form.querySelectorAll('input');
+            
+            form.classList.add('edit-mode');
+            inputs.forEach(input => input.readOnly = false); // ปลดล็อค input
+            
+            document.getElementById('editBtn').style.display = 'none';
+            document.getElementById('saveBtn').style.display = 'flex';
+        }
+
+        // 3. ฟังก์ชันบันทึกข้อมูลลง localStorage
+        function saveData() {
+            const newData = {
+                name: document.getElementById('in-name').value,
+                phone: document.getElementById('in-phone').value,
+                email: document.getElementById('in-email').value,
+                address: document.getElementById('in-address').value
+            };
+
+            localStorage.setItem('userData', JSON.stringify(newData)); // บันทึกข้อมูล
+            alert('บันทึกข้อมูลสำเร็จ!');
+            
+            // กลับสู่โหมดอ่านอย่างเดียว
+            const form = document.getElementById('infoForm');
+            const inputs = form.querySelectorAll('input');
+            form.classList.remove('edit-mode');
+            inputs.forEach(input => input.readOnly = true);
+            
+            document.getElementById('disp-name').innerText = newData.name;
+            document.getElementById('editBtn').style.display = 'flex';
+            document.getElementById('saveBtn').style.display = 'none';
+        }
+
+        // เรียกใช้งานเมื่อโหลดหน้า
+        window.onload = loadUserProfile;
+    </script>
+</body>
+</html>
